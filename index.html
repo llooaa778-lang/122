@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语学习 · 单词本</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  [hidden]{display:none !important;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:#1e293b;min-height:100vh;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1200px 600px at 8% -10%, #e0e7ff 0%, transparent 55%),
+      radial-gradient(1000px 600px at 100% 0%, #ccfbf1 0%, transparent 50%),
+      #f8fafc;
+    background-attachment:fixed;
+  }
+
+  .page{display:none;min-height:100vh;padding:28px 20px 60px;}
+  .page.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .btn{
+    border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all .16s ease;white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.28);}
+  .btn.primary:hover{box-shadow:0 9px 24px rgba(79,70,229,.38);}
+  .btn.ghost{background:#fff;color:#475569;border:1px solid #e2e8f0;}
+  .btn.ghost:hover{background:#f8fafc;border-color:#cbd5e1;}
+  .btn.danger{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 6px 16px rgba(225,29,72,.25);}
+  .btn.danger:hover{box-shadow:0 9px 24px rgba(225,29,72,.35);}
+  .btn.danger:disabled{opacity:.5;cursor:default;box-shadow:none;}
+  .btn.big{padding:15px 44px;font-size:16px;border-radius:14px;}
+
+  .lobby-wrap{max-width:880px;margin:0 auto;padding-top:11vh;text-align:center;}
+  .logo{
+    font-size:clamp(32px,5vw,44px);font-weight:800;letter-spacing:-1.5px;
+    background:linear-gradient(135deg,#4f46e5,#0ea5e9);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:#64748b;margin-top:12px;font-size:15px;}
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:46px;}
+  .entry-card{
+    background:#fff;border-radius:22px;padding:38px 24px;cursor:pointer;
+    border:1px solid #e6ebf4;box-shadow:0 4px 16px rgba(30,41,59,.05);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s;
+  }
+  .entry-card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(79,70,229,.15);border-color:#c7d2fe;}
+  .entry-card .icon{font-size:38px;line-height:1;}
+  .entry-card h2{margin-top:16px;font-size:20px;font-weight:700;}
+  .entry-card p{margin-top:8px;color:#94a3b8;font-size:13px;}
+
+  .topbar{max-width:960px;margin:0 auto 20px;display:flex;align-items:center;gap:14px;}
+  .topbar h2{font-size:20px;font-weight:700;flex:1;transition:color .2s;}
+  .topbar h2.mode2{color:#e11d48;}
+
+  .panel{
+    max-width:960px;margin:0 auto;background:#fff;border-radius:20px;padding:22px;
+    border:1px solid #e9eef7;box-shadow:0 6px 24px rgba(30,41,59,.06);
+  }
+
+  .input{
+    font-family:inherit;font-size:14px;padding:11px 14px;border-radius:12px;
+    border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;outline:none;width:100%;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .input:focus{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px rgba(99,102,241,.12);}
+
+  .add-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .add-row .input{flex:1;min-width:150px;}
+
+  .search-row{display:flex;gap:12px;align-items:center;margin-top:14px;}
+  .search-row .input{flex:1;}
+  .count-badge{font-size:13px;color:#64748b;white-space:nowrap;}
+
+  .hint{font-size:12.5px;color:#e11d48;background:#fff1f2;border:1px solid #fecdd3;
+        padding:9px 14px;border-radius:10px;margin-top:12px;line-height:1.6;}
+
+  .list-head{
+    display:grid;grid-template-columns:1.1fr 1.4fr 80px;gap:12px;
+    padding:16px 16px 9px;font-size:12px;color:#94a3b8;font-weight:700;
+    border-bottom:1px solid #eef2f8;margin-top:10px;letter-spacing:.5px;
+  }
+  .list-head span:last-child{text-align:center;}
+  .word-list{max-height:56vh;overflow-y:auto;}
+  .word-list::-webkit-scrollbar{width:8px;}
+  .word-list::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:8px;}
+  .word-list::-webkit-scrollbar-thumb:hover{background:#cbd5e1;}
+
+  .word-row{
+    display:grid;grid-template-columns:1.1fr 1.4fr 80px;gap:12px;align-items:center;
+    padding:13px 16px;border-bottom:1px solid #f1f5f9;font-size:15px;
+    border-radius:12px;transition:background .14s;user-select:none;
+  }
+  .word-row:hover{background:#f8faff;}
+  .word-row.editing{background:#eef2ff;}
+  .w-en{font-weight:600;color:#0f172a;word-break:break-word;}
+  .w-cn{color:#64748b;word-break:break-word;}
+  .w-count{
+    text-align:center;font-weight:800;font-size:13px;color:#94a3b8;
+    background:#f1f5f9;border-radius:999px;padding:5px 0;justify-self:center;min-width:38px;
+  }
+  .w-count.hot{background:#ffe4e6;color:#e11d48;}
+  .word-row .input.edit{padding:6px 10px;font-size:14px;}
+  .empty{padding:56px 20px;text-align:center;color:#94a3b8;font-size:14px;}
+
+  .center-wrap{
+    min-height:78vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;text-align:center;
+  }
+  .center-wrap h2{font-size:clamp(24px,4vw,30px);font-weight:800;}
+  .quiz-home-btns{display:flex;gap:16px;margin-top:28px;}
+
+  #page-quiz-run{position:relative;padding:0;}
+  #page-quiz-run.active{display:flex;flex-direction:column;}
+
+  .close-btn{
+    position:fixed;top:22px;right:24px;width:46px;height:46px;border-radius:50%;
+    border:1px solid #e2e8f0;background:#fff;color:#64748b;font-size:17px;cursor:pointer;
+    box-shadow:0 4px 14px rgba(30,41,59,.08);transition:all .16s;z-index:10;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;
+  }
+  .close-btn:hover{background:#fee2e2;color:#e11d48;border-color:#fecaca;transform:rotate(90deg);}
+
+  .stage{
+    flex:1;min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:30px;padding:90px 20px;
+  }
+
+  .quiz-word{
+    font-size:clamp(42px,9vw,86px);font-weight:800;letter-spacing:-2px;
+    color:#0f172a;user-select:none;cursor:pointer;text-align:center;line-height:1.1;
+    transition:color .18s;
+  }
+  .quiz-word:hover{color:#4f46e5;}
+  @keyframes pop{0%{opacity:0;transform:scale(.85)}60%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+  .quiz-word.pop{animation:pop .34s cubic-bezier(.3,1.4,.5,1);}
+
+  .quiz-reveal{display:flex;flex-direction:column;align-items:center;gap:28px;
+               animation:fadeUp .3s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .quiz-cn{font-size:clamp(20px,3vw,30px);color:#475569;font-weight:600;text-align:center;}
+  .quiz-actions{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;}
+
+  .quiz-progress{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
+    font-size:13px;color:#94a3b8;letter-spacing:.5px;
+  }
+
+  .done-emoji{font-size:64px;line-height:1;}
+  #quizDone h2{font-size:26px;font-weight:800;margin-top:6px;}
+
+  @media (max-width:640px){
+    .card-grid{grid-template-columns:1fr;gap:16px;}
+    .lobby-wrap{padding-top:8vh;}
+    .list-head,.word-row{grid-template-columns:1fr 1fr 62px;gap:8px;padding-left:10px;padding-right:10px;}
+    .topbar{flex-wrap:wrap;}
+    .topbar h2{flex:1 1 100%;order:-1;}
+    .btn.big{padding:13px 30px;}
+  }
+</style>
+</head>
+<body>
+
+<section id="page-lobby" class="page active">
+  <div class="lobby-wrap">
+    <h1 class="logo">英语学习</h1>
+    <p class="sub">选择你想进入的板块</p>
+    <div class="card-grid">
+      <div class="entry-card" data-go="vocab">
+        <div class="icon">📚</div>
+        <h2>总词汇表</h2>
+        <p>添加 · 编辑 · 搜索 · 排序</p>
+      </div>
+      <div class="entry-card" data-go="quiz-home">
+        <div class="icon">🎲</div>
+        <h2>随机提问模式</h2>
+        <p>随机抽词 · 自测记忆</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="page-vocab" class="page">
+  <div class="topbar">
+    <button class="btn ghost" onclick="showPage('lobby')">← 返回大厅</button>
+    <h2 id="vocabTitle">总词汇表</h2>
+    <button class="btn primary" id="modeBtn" onclick="toggleMode()">切换到模式2</button>
+  </div>
+
+  <div class="panel">
+    <div class="add-row">
+      <input id="inpEn" class="input" placeholder="英文单词" autocomplete="off">
+      <input id="inpCn" class="input" placeholder="中文释义" autocomplete="off">
+      <button class="btn primary" onclick="addWord()">添加词汇</button>
+    </div>
+
+    <p class="hint" id="modeHint" hidden>
+      模式2 只显示「遗忘次数 &gt; 5」的词汇，它们从普通模式自动同步而来。
+    </p>
+
+    <div class="search-row">
+      <input id="searchInput" class="input" placeholder="🔍 搜索英文或中文…" autocomplete="off" oninput="renderList()">
+      <span class="count-badge" id="countBadge"></span>
+    </div>
+
+    <div class="list-head">
+      <span>英文</span><span>中文</span><span>遗忘</span>
+    </div>
+    <div id="wordList" class="word-list"></div>
+  </div>
+</section>
+
+<section id="page-quiz-home" class="page">
+  <div class="center-wrap">
+    <h2>随机提问模式</h2>
+    <p class="sub">将从总词汇表中随机抽取单词</p>
+    <div class="quiz-home-btns">
+      <button class="btn primary big" onclick="startRound()">开始</button>
+      <button class="btn ghost big" onclick="showPage('lobby')">退出</button>
+    </div>
+  </div>
+</section>
+
+<section id="page-quiz-run" class="page">
+  <button class="close-btn" onclick="endRound()" title="结束本轮">✕</button>
+
+  <div class="stage" id="quizStage">
+    <div class="quiz-word" id="quizWord"></div>
+    <div class="quiz-reveal" id="quizReveal" hidden>
+      <div class="quiz-cn" id="quizCn"></div>
+      <div class="quiz-actions">
+        <button class="btn primary big" onclick="nextWord()">下一个</button>
+        <button class="btn danger big" id="forgotBtn" onclick="markForgot()">遗忘</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="quizDone" hidden>
+    <div class="done-emoji">🎉</div>
+    <h2>本轮完成</h2>
+    <p class="sub">共复习了 <span id="doneCount">0</span> 个单词</p>
+    <button class="btn ghost" style="margin-top:22px" onclick="endRound()">返回大厅</button>
+  </div>
+
+  <div class="quiz-progress" id="quizProgress"></div>
+</section>
+
+<script>
+/* ================= 数据层 ================= */
+const STORE_KEY = 'english_learn_v1';
+let data  = { words: [] };
+let viewMode = 1;
+let round = null;
+
+function uid(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch(e){}
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw){
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.words)) data = d;
+    }
+  } catch(e){ console.warn('读取数据失败', e); }
+
+  data.words = data.words.filter(w => w && typeof w.en === 'string' && typeof w.cn === 'string');
+  data.words.forEach(w => {
+    if (!w.id) w.id = uid();
+    if (typeof w.forgot !== 'number' || isNaN(w.forgot) || w.forgot < 0) w.forgot = 0;
+  });
+}
+
+/* ================= 页面切换 ================= */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + name);
+  if (el) el.classList.add('active');
+  if (name === 'vocab') renderList();
+}
+
+document.querySelectorAll('.entry-card').forEach(card => {
+  card.addEventListener('click', () => showPage(card.dataset.go));
+});
+
+/* ================= 总词汇表 ================= */
+function addWord(){
+  const enEl = document.getElementById('inpEn');
+  const cnEl = document.getElementById('inpCn');
+  const en = enEl.value.trim();
+  const cn = cnEl.value.trim();
+
+  if (!en){ alert('请先输入英文单词'); enEl.focus(); return; }
+  if (!cn){ alert('请先输入中文释义'); cnEl.focus(); return; }
+
+  const dup = data.words.some(w => w.en.toLowerCase() === en.toLowerCase());
+  if (dup && !confirm(`「${en}」已经存在了，还要继续添加吗？`)) return;
+
+  data.words.push({ id: uid(), en, cn, forgot: 0 });
+  save();
+
+  enEl.value = '';
+  cnEl.value = '';
+  enEl.focus();
+  renderList();
+}
+
+document.getElementById('inpEn').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('inpCn').focus();
+});
+document.getElementById('inpCn').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addWord();
+});
+
+function toggleMode(){
+  viewMode = (viewMode === 1) ? 2 : 1;
+  updateModeUI();
+  renderList();
+}
+
+function updateModeUI(){
+  const btn   = document.getElementById('modeBtn');
+  const title = document.getElementById('vocabTitle');
+  const hint  = document.getElementById('modeHint');
+
+  if (viewMode === 1){
+    btn.textContent = '切换到模式2';
+    title.textContent = '总词汇表';
+    title.classList.remove('mode2');
+    hint.hidden = true;
+  } else {
+    btn.textContent = '切换到普通模式';
+    title.textContent = '模式2 · 困难词';
+    title.classList.add('mode2');
+    hint.hidden = false;
+  }
+}
+
+function renderList(){
+  const listEl = document.getElementById('wordList');
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+  let list = data.words.filter(w => viewMode === 1 ? true : w.forgot > 5);
+
+  if (q){
+    list = list.filter(w =>
+      w.en.toLowerCase().includes(q) || w.cn.toLowerCase().includes(q)
+    );
+  }
+
+  list.sort((a, b) => a.en.localeCompare(b.en, 'en', { sensitivity: 'base' }));
+
+  document.getElementById('countBadge').textContent = `共 ${list.length} 个词`;
+
+  if (list.length === 0){
+    listEl.innerHTML = `<div class="empty">${
+      viewMode === 2
+        ? '暂时还没有遗忘次数大于 5 的词汇'
+        : (q ? '没有找到匹配的词汇' : '还没有词汇，先在上面添加吧')
+    }</div>`;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  list.forEach(w => frag.appendChild(makeRow(w)));
+  listEl.innerHTML = '';
+  listEl.appendChild(frag);
+}
+
+function makeRow(w){
+  const row = document.createElement('div');
+  row.className = 'word-row';
+  row.dataset.id = w.id;
+
+  const en = document.createElement('span');
+  en.className = 'w-en';
+  en.textContent = w.en;
+
+  const cn = document.createElement('span');
+  cn.className = 'w-cn';
+  cn.textContent = w.cn;
+
+  const cnt = document.createElement('span');
+  cnt.className = 'w-count' + (w.forgot > 5 ? ' hot' : '');
+  cnt.textContent = w.forgot;
+
+  row.append(en, cn, cnt);
+  row.addEventListener('dblclick', () => startEdit(w.id));
+  return row;
+}
+
+function startEdit(id){
+  const w = data.words.find(x => x.id === id);
+  const row = document.querySelector(`.word-row[data-id="${id}"]`);
+  if (!w || !row) return;
+  if (row.classList.contains('editing')) return;
+
+  row.classList.add('editing');
+  row.innerHTML = '';
+
+  const enI = document.createElement('input');
+  enI.className = 'input edit';
+  enI.value = w.en;
+
+  const cnI = document.createElement('input');
+  cnI.className = 'input edit';
+  cnI.value = w.cn;
+
+  const cnt = document.createElement('span');
+  cnt.className = 'w-count' + (w.forgot > 5 ? ' hot' : '');
+  cnt.textContent = w.forgot;
+
+  row.append(enI, cnI, cnt);
+
+  enI.focus();
+  enI.select();
+
+  let done = false;
+  function commit(){
+    if (done) return;
+    done = true;
+    const newEn = enI.value.trim();
+    const newCn = cnI.value.trim();
+    if (newEn) w.en = newEn;
+    if (newCn) w.cn = newCn;
+    save();
+    renderList();
+  }
+
+  row.addEventListener('focusout', (e) => {
+    if (row.contains(e.relatedTarget)) return;
+    commit();
+  });
+
+  [enI, cnI].forEach(inp => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter'){ e.preventDefault(); commit(); }
+      if (e.key === 'Escape'){ done = true; renderList(); }
+    });
+  });
+}
+
+/* ================= 随机提问 ================= */
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startRound(){
+  if (data.words.length === 0){
+    alert('总词汇表里还没有词汇，请先去添加单词。');
+    return;
+  }
+
+  round = { pool: shuffle(data.words.slice()), index: 0 };
+
+  document.getElementById('quizStage').hidden = false;
+  document.getElementById('quizDone').hidden  = true;
+
+  showPage('quiz-run');
+  renderRoundWord();
+}
+
+function renderRoundWord(){
+  const w = round.pool[round.index];
+  const wordEl    = document.getElementById('quizWord');
+  const revealEl  = document.getElementById('quizReveal');
+  const forgotBtn = document.getElementById('forgotBtn');
+
+  wordEl.textContent = w.en;
+  wordEl.classList.remove('pop');
+  void wordEl.offsetWidth;
+  wordEl.classList.add('pop');
+
+  revealEl.hidden = true;
+  document.getElementById('quizCn').textContent = '';
+
+  forgotBtn.disabled = false;
+  forgotBtn.textContent = '遗忘';
+
+  document.getElementById('quizProgress').textContent =
+    `${round.index + 1} / ${round.pool.length}`;
+}
+
+function reveal(){
+  if (!round || !round.pool) return;
+  const w = round.pool[round.index];
+  document.getElementById('quizCn').textContent = w.cn;
+  document.getElementById('quizReveal').hidden = false;
+}
+
+/* 跳到下一词（已出现过的不会重复出现；最后一词则结束本轮） */
+function advance(){
+  if (!round) return;
+  if (round.index < round.pool.length - 1){
+    round.index++;
+    renderRoundWord();
+  } else {
+    finishRound();
+  }
+}
+
+/* 下一个：表示记住了 → 遗忘次数 -1（最低 0），然后跳下一词 */
+function nextWord(){
+  if (!round) return;
+  const w = round.pool[round.index];
+  if (w.forgot > 0){
+    w.forgot -= 1;
+    save();
+  }
+  advance();
+}
+
+/* 遗忘：遗忘次数 +1，然后跳下一词 */
+function markForgot(){
+  if (!round) return;
+  const w = round.pool[round.index];
+  w.forgot = (w.forgot || 0) + 1;
+  save();
+  advance();
+}
+
+function finishRound(){
+  document.getElementById('quizStage').hidden = true;
+  document.getElementById('quizDone').hidden  = false;
+  document.getElementById('doneCount').textContent = round.pool.length;
+  document.getElementById('quizProgress').textContent = '';
+  document.getElementById('quizWord').textContent = '';
+}
+
+function endRound(){
+  round = null;
+  document.getElementById('quizProgress').textContent = '';
+  showPage('lobby');
+}
+
+document.getElementById('quizWord').addEventListener('dblclick', reveal);
+
+/* ================= 启动 ================= */
+load();
+updateModeUI();
+renderList();
+showPage('lobby');
+</script>
+</body>
+</html>
