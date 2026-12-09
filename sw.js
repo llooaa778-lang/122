@@ -1,4 +1,4 @@
-const CACHE = 'english-learn-v1003';
+const CACHE = 'english-learn-v1004';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
