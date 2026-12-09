@@ -41,7 +41,7 @@
   .btn.big{padding:15px 44px;font-size:16px;border-radius:14px;}
 
   /* ====== 大厅与倒计时样式 ====== */
-  .lobby-wrap{max-width:880px;margin:0 auto;padding-top:8vh;text-align:center;}
+  .lobby-wrap{max-width:880px;margin:0 auto;padding-top:6vh;text-align:center;}
   .logo{
     font-size:clamp(32px,5vw,44px);font-weight:800;letter-spacing:-1.5px;
     background:linear-gradient(135deg,#4f46e5,#0ea5e9);
@@ -174,7 +174,9 @@
 
   .quiz-progress{
     position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
-    font-size:13px;color:#94a3b8;letter-spacing:.5px;
+    font-size:14px;color:#64748b;letter-spacing:.5px;font-weight:600;
+    background: rgba(255,255,255,0.85); padding: 8px 20px; border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.06); backdrop-filter: blur(4px);
   }
 
   #quizDone {
@@ -202,14 +204,15 @@
     padding: 12px 8px; border-bottom: 1px dashed #f1f5f9; font-size: 15px;
   }
   .forgot-item:last-child { border-bottom: none; }
-  .f-en { font-weight: 700; color: #e11d48; }
+  .f-en { font-weight: 700; color: #e11d48; display: flex; align-items: center; gap: 8px;}
+  .f-badge { font-size: 11px; background: #ffe4e6; color: #e11d48; padding: 2px 6px; border-radius: 4px; }
   .f-cn { color: #64748b; }
   .no-forgot { text-align: center; color: #10b981; font-weight: 600; padding: 30px 0; font-size: 15px; }
   .done-emoji{font-size:56px;line-height:1;margin-bottom: 10px;}
 
   @media (max-width:640px){
     .card-grid{grid-template-columns:1fr;gap:16px;}
-    .lobby-wrap{padding-top:6vh;}
+    .lobby-wrap{padding-top:5vh;}
     .list-head,.word-row{grid-template-columns:1fr 1fr 62px;gap:8px;padding-left:10px;padding-right:10px;}
     .topbar{flex-wrap:wrap;}
     .topbar h2{flex:1 1 100%;order:-1;}
@@ -222,10 +225,9 @@
 <!-- ============ 大厅 ============ -->
 <section id="page-lobby" class="page active">
   <div class="lobby-wrap">
-    <h1 class="logo">英语学习 <span style="font-size:14px;color:#94a3b8;font-weight:400;vertical-align:middle;">v3.2</span></h1>
+    <h1 class="logo">英语学习 <span style="font-size:14px;color:#94a3b8;font-weight:400;vertical-align:middle;">v3.3</span></h1>
     <p class="sub">选择你想进入的板块</p>
     
-    <!-- 高考倒计时卡片 -->
     <div class="countdown-box">
       <div class="cd-title">距离 <span id="cdYear">2026</span> 年高考还有</div>
       <div class="cd-days"><span id="cdDays">0</span><small> 天</small></div>
@@ -312,7 +314,7 @@
     <div class="done-emoji">🎉</div>
     <h2 style="font-size: 24px; font-weight: 800;">本轮完成</h2>
     <div class="forgot-panel">
-      <h3>本轮遗忘词汇 (<span id="forgotCount">0</span>)</h3>
+      <h3>本轮遗忘词汇统计</h3>
       <div class="forgot-list" id="forgotList"></div>
     </div>
     <button class="btn primary big" style="margin-top: 28px; width: 100%; max-width: 600px;" onclick="exitToLobby()">退出</button>
@@ -326,10 +328,8 @@
 function updateCountdown() {
   const now = new Date();
   let year = now.getFullYear();
-  // 高考时间通常为每年6月7日 00:00:00
   let gaokaoDate = new Date(year, 5, 7, 0, 0, 0); 
 
-  // 如果现在的日期已经过了今年的高考，则瞄准明年的高考
   if (now > gaokaoDate) {
     year++;
     gaokaoDate = new Date(year, 5, 7, 0, 0, 0);
@@ -352,7 +352,6 @@ function updateCountdown() {
     }
   }
 }
-// 启动倒计时，每秒刷新
 setInterval(updateCountdown, 1000);
 updateCountdown();
 
@@ -583,6 +582,7 @@ function startRound(mode = 1){
     index: 0, 
     mode: mode,
     forgotten: [],
+    mastered: 0,
     isFinished: false
   };
 
@@ -610,8 +610,9 @@ function renderRoundWord(){
   forgotBtn.disabled = false;
   forgotBtn.textContent = '遗忘';
 
+  // 这里去掉了分母，因为总词数会因为插队而动态增加
   document.getElementById('quizProgress').textContent =
-    `${round.index + 1} / ${round.pool.length}`;
+    `已掌握: ${round.mastered} 个`;
 }
 
 function reveal(){
@@ -623,8 +624,8 @@ function reveal(){
 
 function advance(){
   if (!round) return;
-  if (round.index < round.pool.length - 1){
-    round.index++;
+  round.index++;
+  if (round.index < round.pool.length){
     renderRoundWord();
   } else {
     finishRound();
@@ -634,20 +635,45 @@ function advance(){
 function nextWord(){
   if (!round || round.isFinished) return;
   const w = round.pool[round.index];
+  
   if (w.forgot > 0){
     w.forgot -= 1;
     save();
   }
+  
+  round.mastered++;
   advance();
 }
 
 function markForgot(){
   if (!round || round.isFinished) return;
   const w = round.pool[round.index];
+  
   w.forgot = (w.forgot || 0) + 1;
   save();
   
   round.forgotten.push(w);
+  
+  // 计算插入位置
+  const currIndex = round.index;
+  const remain = round.pool.length - currIndex - 1;
+  
+  // 目标间隔是 5 到 10，但不能超过剩余长度
+  let minGap = Math.min(5, remain);
+  let maxGap = Math.min(10, remain);
+  
+  let gap = 0;
+  if (maxGap > minGap) {
+    gap = Math.floor(Math.random() * (maxGap - minGap + 1)) + minGap;
+  } else {
+    gap = minGap; 
+  }
+  
+  let insertIdx = currIndex + 1 + gap;
+  if (insertIdx > round.pool.length) insertIdx = round.pool.length;
+  
+  // 将该词插入到后面
+  round.pool.splice(insertIdx, 0, w);
   
   advance();
 }
@@ -664,19 +690,29 @@ function finishRound(){
   document.getElementById('quizDone').hidden  = false;
   
   const listEl  = document.getElementById('forgotList');
-  const countEl = document.getElementById('forgotCount');
-  
-  countEl.textContent = round.forgotten.length;
   listEl.innerHTML = '';
   
-  if (round.forgotten.length === 0){
+  // 统计去重
+  const forgotMap = new Map();
+  round.forgotten.forEach(w => {
+    if(!forgotMap.has(w.id)) {
+      forgotMap.set(w.id, { ...w, count: 1 });
+    } else {
+      forgotMap.get(w.id).count++;
+    }
+  });
+  
+  const uniqueForgotten = Array.from(forgotMap.values());
+  
+  if (uniqueForgotten.length === 0){
     listEl.innerHTML = '<div class="no-forgot">太棒了，本轮没有遗忘任何单词！</div>';
   } else {
     const frag = document.createDocumentFragment();
-    round.forgotten.slice().reverse().forEach(w => {
+    uniqueForgotten.sort((a, b) => b.count - a.count).forEach(w => {
       const row = document.createElement('div');
       row.className = 'forgot-item';
-      row.innerHTML = `<span class="f-en">${w.en}</span><span class="f-cn">${w.cn}</span>`;
+      const countBadge = w.count > 1 ? `<span class="f-badge">遗忘${w.count}次</span>` : '';
+      row.innerHTML = `<span class="f-en">${w.en} ${countBadge}</span><span class="f-cn">${w.cn}</span>`;
       frag.appendChild(row);
     });
     listEl.appendChild(frag);
