@@ -40,14 +40,34 @@
   .btn.danger:disabled{opacity:.5;cursor:default;box-shadow:none;}
   .btn.big{padding:15px 44px;font-size:16px;border-radius:14px;}
 
-  .lobby-wrap{max-width:880px;margin:0 auto;padding-top:11vh;text-align:center;}
+  /* ====== 大厅与倒计时样式 ====== */
+  .lobby-wrap{max-width:880px;margin:0 auto;padding-top:8vh;text-align:center;}
   .logo{
     font-size:clamp(32px,5vw,44px);font-weight:800;letter-spacing:-1.5px;
     background:linear-gradient(135deg,#4f46e5,#0ea5e9);
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
   .sub{color:#64748b;margin-top:12px;font-size:15px;}
-  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:46px;}
+  
+  .countdown-box{
+    margin: 24px auto 0; padding: 20px; max-width: 400px;
+    background: linear-gradient(135deg, #ffffff, #f8fafc);
+    border: 1px solid #e2e8f0; border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(79,70,229,.08);
+    position: relative; overflow: hidden;
+  }
+  .countdown-box::before{
+    content:""; position:absolute; top:0; left:0; width:100%; height:4px;
+    background: linear-gradient(90deg, #6366f1, #0ea5e9);
+  }
+  .cd-title{ font-size: 14px; color: #475569; font-weight: 600; margin-bottom: 6px; }
+  .cd-title span{ color: #e11d48; font-weight: 800; }
+  .cd-days{ font-size: 42px; font-weight: 900; color: #4f46e5; line-height: 1.1; margin-bottom: 8px; }
+  .cd-days small{ font-size: 16px; font-weight: 600; color: #94a3b8; }
+  .cd-time{ font-size: 15px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
+  .cd-time span{ color: #0ea5e9; }
+
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px;}
   .entry-card{
     background:#fff;border-radius:22px;padding:38px 24px;cursor:pointer;
     border:1px solid #e6ebf4;box-shadow:0 4px 16px rgba(30,41,59,.05);
@@ -58,6 +78,7 @@
   .entry-card h2{margin-top:16px;font-size:20px;font-weight:700;}
   .entry-card p{margin-top:8px;color:#94a3b8;font-size:13px;}
 
+  /* ====== 其他页面样式 ====== */
   .topbar{max-width:960px;margin:0 auto 20px;display:flex;align-items:center;gap:14px;}
   .topbar h2{font-size:20px;font-weight:700;flex:1;transition:color .2s;}
   .topbar h2.mode2{color:#e11d48;}
@@ -188,7 +209,7 @@
 
   @media (max-width:640px){
     .card-grid{grid-template-columns:1fr;gap:16px;}
-    .lobby-wrap{padding-top:8vh;}
+    .lobby-wrap{padding-top:6vh;}
     .list-head,.word-row{grid-template-columns:1fr 1fr 62px;gap:8px;padding-left:10px;padding-right:10px;}
     .topbar{flex-wrap:wrap;}
     .topbar h2{flex:1 1 100%;order:-1;}
@@ -201,9 +222,18 @@
 <!-- ============ 大厅 ============ -->
 <section id="page-lobby" class="page active">
   <div class="lobby-wrap">
-    <!-- 这里加了 v3.1 版本号 -->
-    <h1 class="logo">英语学习 <span style="font-size:14px;color:#94a3b8;font-weight:400;vertical-align:middle;">v3.1</span></h1>
+    <h1 class="logo">英语学习 <span style="font-size:14px;color:#94a3b8;font-weight:400;vertical-align:middle;">v3.2</span></h1>
     <p class="sub">选择你想进入的板块</p>
+    
+    <!-- 高考倒计时卡片 -->
+    <div class="countdown-box">
+      <div class="cd-title">距离 <span id="cdYear">2026</span> 年高考还有</div>
+      <div class="cd-days"><span id="cdDays">0</span><small> 天</small></div>
+      <div class="cd-time">
+        <span id="cdHours">00</span> 时 <span id="cdMinutes">00</span> 分 <span id="cdSeconds">00</span> 秒
+      </div>
+    </div>
+
     <div class="card-grid">
       <div class="entry-card" data-go="vocab">
         <div class="icon">📚</div>
@@ -265,10 +295,8 @@
 
 <!-- ============ 随机提问 · 进行中 & 结算 ============ -->
 <section id="page-quiz-run" class="page">
-  <!-- ✕ 按钮直接调用 inline 的 finishRound() -->
   <button class="close-btn" onclick="finishRound()" title="结束并查看总结">✕</button>
 
-  <!-- 答题区 -->
   <div class="stage" id="quizStage">
     <div class="quiz-word" id="quizWord"></div>
     <div class="quiz-reveal" id="quizReveal" hidden>
@@ -280,17 +308,13 @@
     </div>
   </div>
 
-  <!-- 结算区 -->
   <div class="stage" id="quizDone" hidden>
     <div class="done-emoji">🎉</div>
     <h2 style="font-size: 24px; font-weight: 800;">本轮完成</h2>
-    
     <div class="forgot-panel">
       <h3>本轮遗忘词汇 (<span id="forgotCount">0</span>)</h3>
       <div class="forgot-list" id="forgotList"></div>
     </div>
-    
-    <!-- 退出按钮 -->
     <button class="btn primary big" style="margin-top: 28px; width: 100%; max-width: 600px;" onclick="exitToLobby()">退出</button>
   </div>
 
@@ -298,6 +322,40 @@
 </section>
 
 <script>
+/* ================= 高考倒计时逻辑 ================= */
+function updateCountdown() {
+  const now = new Date();
+  let year = now.getFullYear();
+  // 高考时间通常为每年6月7日 00:00:00
+  let gaokaoDate = new Date(year, 5, 7, 0, 0, 0); 
+
+  // 如果现在的日期已经过了今年的高考，则瞄准明年的高考
+  if (now > gaokaoDate) {
+    year++;
+    gaokaoDate = new Date(year, 5, 7, 0, 0, 0);
+  }
+
+  const diff = gaokaoDate - now;
+  if (diff >= 0) {
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / 1000 / 60) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    const elYear = document.getElementById('cdYear');
+    if(elYear) {
+      elYear.textContent = year;
+      document.getElementById('cdDays').textContent = days;
+      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cdMinutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('cdSeconds').textContent = String(seconds).padStart(2, '0');
+    }
+  }
+}
+// 启动倒计时，每秒刷新
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
 /* ================= 数据层 ================= */
 const STORE_KEY = 'english_learn_v1';
 let data  = { words: [] };
@@ -594,7 +652,6 @@ function markForgot(){
   advance();
 }
 
-// 核心结算逻辑
 function finishRound(){
   if (!round) {
     exitToLobby();
@@ -603,11 +660,9 @@ function finishRound(){
   if (round.isFinished) return;
   round.isFinished = true;
 
-  // 切换显示
   document.getElementById('quizStage').hidden = true;
   document.getElementById('quizDone').hidden  = false;
   
-  // 渲染列表
   const listEl  = document.getElementById('forgotList');
   const countEl = document.getElementById('forgotCount');
   
@@ -631,7 +686,6 @@ function finishRound(){
   document.getElementById('quizWord').textContent = '';
 }
 
-// 完全退出
 function exitToLobby(){
   round = null;
   document.getElementById('quizProgress').textContent = '';
