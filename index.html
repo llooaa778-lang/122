@@ -1,12 +1,15 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#4f46e5">
-<link rel="apple-touch-icon" href="./icon-192.png"> 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>英语学习 · 单词本</title>
+
+<!-- PWA 配置 -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#4f46e5">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   [hidden]{display:none !important;}
@@ -154,8 +157,36 @@
     font-size:13px;color:#94a3b8;letter-spacing:.5px;
   }
 
-  .done-emoji{font-size:64px;line-height:1;}
-  #quizDone h2{font-size:26px;font-weight:800;margin-top:6px;}
+  /* 结算与遗忘列表 */
+  #quizDone {
+    justify-content: flex-start;
+    padding-top: 60px;
+    overflow-y: auto;
+    width: 100%;
+  }
+  .forgot-panel {
+    width: 100%; max-width: 600px; margin-top: 24px;
+    background: #fff; border-radius: 20px; padding: 20px;
+    border: 1px solid #e9eef7; box-shadow: 0 6px 24px rgba(30,41,59,.06);
+  }
+  .forgot-panel h3 {
+    font-size: 16px; color: #475569; margin-bottom: 12px; padding-bottom: 12px;
+    border-bottom: 1px solid #eef2f8; text-align: center;
+  }
+  .forgot-list {
+    max-height: 45vh; overflow-y: auto; padding-right: 5px;
+  }
+  .forgot-list::-webkit-scrollbar { width: 6px; }
+  .forgot-list::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 8px; }
+  .forgot-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 8px; border-bottom: 1px dashed #f1f5f9; font-size: 15px;
+  }
+  .forgot-item:last-child { border-bottom: none; }
+  .f-en { font-weight: 700; color: #e11d48; }
+  .f-cn { color: #64748b; }
+  .no-forgot { text-align: center; color: #10b981; font-weight: 600; padding: 30px 0; font-size: 15px; }
+  .done-emoji{font-size:56px;line-height:1;margin-bottom: 10px;}
 
   @media (max-width:640px){
     .card-grid{grid-template-columns:1fr;gap:16px;}
@@ -169,6 +200,7 @@
 </head>
 <body>
 
+<!-- ============ 大厅 ============ -->
 <section id="page-lobby" class="page active">
   <div class="lobby-wrap">
     <h1 class="logo">英语学习</h1>
@@ -188,6 +220,7 @@
   </div>
 </section>
 
+<!-- ============ 总词汇表 ============ -->
 <section id="page-vocab" class="page">
   <div class="topbar">
     <button class="btn ghost" onclick="showPage('lobby')">← 返回大厅</button>
@@ -218,20 +251,24 @@
   </div>
 </section>
 
+<!-- ============ 随机提问 · 首页 ============ -->
 <section id="page-quiz-home" class="page">
   <div class="center-wrap">
     <h2>随机提问模式</h2>
-    <p class="sub">将从总词汇表中随机抽取单词</p>
-    <div class="quiz-home-btns">
-      <button class="btn primary big" onclick="startRound()">开始</button>
-      <button class="btn ghost big" onclick="showPage('lobby')">退出</button>
+    <p class="sub">选择你要练习的词汇范围</p>
+    <div class="quiz-home-btns" style="flex-direction: column; width: 100%; max-width: 300px;">
+      <button class="btn primary big" onclick="startRound(1)">普通模式</button>
+      <button class="btn danger big" onclick="startRound(2)">模式2 (困难词)</button>
+      <button class="btn ghost big" style="margin-top: 10px;" onclick="showPage('lobby')">退出</button>
     </div>
   </div>
 </section>
 
+<!-- ============ 随机提问 · 进行中 & 结算 ============ -->
 <section id="page-quiz-run" class="page">
-  <button class="close-btn" onclick="endRound()" title="结束本轮">✕</button>
+  <button class="close-btn" onclick="endRound()" title="直接结束本轮">✕</button>
 
+  <!-- 答题区 -->
   <div class="stage" id="quizStage">
     <div class="quiz-word" id="quizWord"></div>
     <div class="quiz-reveal" id="quizReveal" hidden>
@@ -243,11 +280,17 @@
     </div>
   </div>
 
+  <!-- 结算区 -->
   <div class="stage" id="quizDone" hidden>
     <div class="done-emoji">🎉</div>
-    <h2>本轮完成</h2>
-    <p class="sub">共复习了 <span id="doneCount">0</span> 个单词</p>
-    <button class="btn ghost" style="margin-top:22px" onclick="endRound()">返回大厅</button>
+    <h2 style="font-size: 24px; font-weight: 800;">本轮完成</h2>
+    
+    <div class="forgot-panel">
+      <h3>本轮遗忘词汇 (<span id="forgotCount">0</span>)</h3>
+      <div class="forgot-list" id="forgotList"></div>
+    </div>
+    
+    <button class="btn primary big" style="margin-top: 28px; width: 100%; max-width: 600px;" onclick="endRound()">退出</button>
   </div>
 
   <div class="quiz-progress" id="quizProgress"></div>
@@ -460,13 +503,28 @@ function shuffle(arr){
   return arr;
 }
 
-function startRound(){
-  if (data.words.length === 0){
-    alert('总词汇表里还没有词汇，请先去添加单词。');
-    return;
+function startRound(mode = 1){
+  let sourceWords = data.words;
+  
+  if (mode === 2){
+    sourceWords = data.words.filter(w => w.forgot > 5);
+    if (sourceWords.length === 0){
+      alert('模式2中还没有遗忘次数大于 5 的词汇，请先在普通模式中练习。');
+      return;
+    }
+  } else {
+    if (data.words.length === 0){
+      alert('总词汇表里还没有词汇，请先去添加单词。');
+      return;
+    }
   }
 
-  round = { pool: shuffle(data.words.slice()), index: 0 };
+  round = { 
+    pool: shuffle(sourceWords.slice()), 
+    index: 0, 
+    mode: mode,
+    forgotten: [] 
+  };
 
   document.getElementById('quizStage').hidden = false;
   document.getElementById('quizDone').hidden  = true;
@@ -503,7 +561,6 @@ function reveal(){
   document.getElementById('quizReveal').hidden = false;
 }
 
-/* 跳到下一词（已出现过的不会重复出现；最后一词则结束本轮） */
 function advance(){
   if (!round) return;
   if (round.index < round.pool.length - 1){
@@ -514,7 +571,6 @@ function advance(){
   }
 }
 
-/* 下一个：表示记住了 → 遗忘次数 -1（最低 0），然后跳下一词 */
 function nextWord(){
   if (!round) return;
   const w = round.pool[round.index];
@@ -525,19 +581,40 @@ function nextWord(){
   advance();
 }
 
-/* 遗忘：遗忘次数 +1，然后跳下一词 */
 function markForgot(){
   if (!round) return;
   const w = round.pool[round.index];
   w.forgot = (w.forgot || 0) + 1;
   save();
+  
+  round.forgotten.push(w);
+  
   advance();
 }
 
 function finishRound(){
   document.getElementById('quizStage').hidden = true;
   document.getElementById('quizDone').hidden  = false;
-  document.getElementById('doneCount').textContent = round.pool.length;
+  
+  const listEl  = document.getElementById('forgotList');
+  const countEl = document.getElementById('forgotCount');
+  
+  countEl.textContent = round.forgotten.length;
+  listEl.innerHTML = '';
+  
+  if (round.forgotten.length === 0){
+    listEl.innerHTML = '<div class="no-forgot">太棒了，本轮没有遗忘任何单词！</div>';
+  } else {
+    const frag = document.createDocumentFragment();
+    round.forgotten.slice().reverse().forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'forgot-item';
+      row.innerHTML = `<span class="f-en">${w.en}</span><span class="f-cn">${w.cn}</span>`;
+      frag.appendChild(row);
+    });
+    listEl.appendChild(frag);
+  }
+  
   document.getElementById('quizProgress').textContent = '';
   document.getElementById('quizWord').textContent = '';
 }
@@ -556,10 +633,13 @@ updateModeUI();
 renderList();
 showPage('lobby');
 </script>
+
+<!-- 注册 Service Worker -->
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
 }
-</script> 
+</script>
+
 </body>
 </html>
