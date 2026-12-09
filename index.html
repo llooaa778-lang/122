@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>英语学习 · 单词本</title>
 
-<!-- PWA 配置 -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#4f46e5">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -157,7 +156,6 @@
     font-size:13px;color:#94a3b8;letter-spacing:.5px;
   }
 
-  /* 结算与遗忘列表 */
   #quizDone {
     justify-content: flex-start;
     padding-top: 60px;
@@ -203,7 +201,8 @@
 <!-- ============ 大厅 ============ -->
 <section id="page-lobby" class="page active">
   <div class="lobby-wrap">
-    <h1 class="logo">英语学习</h1>
+    <!-- 这里加了 v3.1 版本号 -->
+    <h1 class="logo">英语学习 <span style="font-size:14px;color:#94a3b8;font-weight:400;vertical-align:middle;">v3.1</span></h1>
     <p class="sub">选择你想进入的板块</p>
     <div class="card-grid">
       <div class="entry-card" data-go="vocab">
@@ -266,8 +265,8 @@
 
 <!-- ============ 随机提问 · 进行中 & 结算 ============ -->
 <section id="page-quiz-run" class="page">
-  <!-- 右上角叉号：现在会触发总结界面 -->
-  <button class="close-btn" onclick="quitQuiz()" title="结束并查看总结">✕</button>
+  <!-- ✕ 按钮直接调用 inline 的 finishRound() -->
+  <button class="close-btn" onclick="finishRound()" title="结束并查看总结">✕</button>
 
   <!-- 答题区 -->
   <div class="stage" id="quizStage">
@@ -291,7 +290,7 @@
       <div class="forgot-list" id="forgotList"></div>
     </div>
     
-    <!-- 这里才是真正的退出按钮 -->
+    <!-- 退出按钮 -->
     <button class="btn primary big" style="margin-top: 28px; width: 100%; max-width: 600px;" onclick="exitToLobby()">退出</button>
   </div>
 
@@ -595,21 +594,20 @@ function markForgot(){
   advance();
 }
 
-// 中途点击 ✕ 叉号，直接进入结算
-function quitQuiz(){
-  if (!round) { exitToLobby(); return; }
-  finishRound();
-}
-
-// 结算界面
+// 核心结算逻辑
 function finishRound(){
-  if (!round) return;
+  if (!round) {
+    exitToLobby();
+    return;
+  }
   if (round.isFinished) return;
   round.isFinished = true;
 
+  // 切换显示
   document.getElementById('quizStage').hidden = true;
   document.getElementById('quizDone').hidden  = false;
   
+  // 渲染列表
   const listEl  = document.getElementById('forgotList');
   const countEl = document.getElementById('forgotCount');
   
@@ -633,7 +631,7 @@ function finishRound(){
   document.getElementById('quizWord').textContent = '';
 }
 
-// 真正退出回大厅
+// 完全退出
 function exitToLobby(){
   round = null;
   document.getElementById('quizProgress').textContent = '';
@@ -649,7 +647,6 @@ renderList();
 showPage('lobby');
 </script>
 
-<!-- 注册 Service Worker -->
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
