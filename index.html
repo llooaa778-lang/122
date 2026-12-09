@@ -266,7 +266,8 @@
 
 <!-- ============ 随机提问 · 进行中 & 结算 ============ -->
 <section id="page-quiz-run" class="page">
-  <button class="close-btn" onclick="endRound()" title="直接结束本轮">✕</button>
+  <!-- 右上角叉号：现在会触发总结界面 -->
+  <button class="close-btn" onclick="quitQuiz()" title="结束并查看总结">✕</button>
 
   <!-- 答题区 -->
   <div class="stage" id="quizStage">
@@ -290,7 +291,8 @@
       <div class="forgot-list" id="forgotList"></div>
     </div>
     
-    <button class="btn primary big" style="margin-top: 28px; width: 100%; max-width: 600px;" onclick="endRound()">退出</button>
+    <!-- 这里才是真正的退出按钮 -->
+    <button class="btn primary big" style="margin-top: 28px; width: 100%; max-width: 600px;" onclick="exitToLobby()">退出</button>
   </div>
 
   <div class="quiz-progress" id="quizProgress"></div>
@@ -523,7 +525,8 @@ function startRound(mode = 1){
     pool: shuffle(sourceWords.slice()), 
     index: 0, 
     mode: mode,
-    forgotten: [] 
+    forgotten: [],
+    isFinished: false
   };
 
   document.getElementById('quizStage').hidden = false;
@@ -572,7 +575,7 @@ function advance(){
 }
 
 function nextWord(){
-  if (!round) return;
+  if (!round || round.isFinished) return;
   const w = round.pool[round.index];
   if (w.forgot > 0){
     w.forgot -= 1;
@@ -582,7 +585,7 @@ function nextWord(){
 }
 
 function markForgot(){
-  if (!round) return;
+  if (!round || round.isFinished) return;
   const w = round.pool[round.index];
   w.forgot = (w.forgot || 0) + 1;
   save();
@@ -592,7 +595,18 @@ function markForgot(){
   advance();
 }
 
+// 中途点击 ✕ 叉号，直接进入结算
+function quitQuiz(){
+  if (!round) { exitToLobby(); return; }
+  finishRound();
+}
+
+// 结算界面
 function finishRound(){
+  if (!round) return;
+  if (round.isFinished) return;
+  round.isFinished = true;
+
   document.getElementById('quizStage').hidden = true;
   document.getElementById('quizDone').hidden  = false;
   
@@ -619,7 +633,8 @@ function finishRound(){
   document.getElementById('quizWord').textContent = '';
 }
 
-function endRound(){
+// 真正退出回大厅
+function exitToLobby(){
   round = null;
   document.getElementById('quizProgress').textContent = '';
   showPage('lobby');
