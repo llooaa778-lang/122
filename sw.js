@@ -1,4 +1,4 @@
-const CACHE = 'english-learn-v1009';
+const CACHE = 'english-learn-v1010';
 
 self.addEventListener('install', e => {
   e.waitUntil(
