@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>英语学习 · 单词本</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#4f46e5">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
   [hidden]{display:none !important;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
@@ -17,20 +17,33 @@
     background-attachment:fixed;
   }
   .page{display:none;min-height:100vh;padding:28px 20px 60px;}
-  .page.active{display:block;animation:fade .25s ease;}
+  .page.active{display:block;animation:fade .22s ease;}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .btn{border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .16s ease;white-space:nowrap;}
+  .btn{
+    border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all .16s ease;white-space:nowrap;
+  }
   .btn:active{transform:scale(.97);}
   .btn.primary{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.28);}
   .btn.ghost{background:#fff;color:#475569;border:1px solid #e2e8f0;}
   .btn.danger{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 6px 16px rgba(225,29,72,.25);}
   .btn.danger:disabled{opacity:.5;cursor:default;box-shadow:none;}
   .btn.big{padding:15px 44px;font-size:16px;border-radius:14px;}
+
   .lobby-wrap{max-width:880px;margin:0 auto;padding-top:5vh;text-align:center;}
-  .logo{font-size:clamp(32px,5vw,44px);font-weight:800;letter-spacing:-1.5px;background:linear-gradient(135deg,#4f46e5,#0ea5e9);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .logo{
+    font-size:clamp(32px,5vw,44px);font-weight:800;letter-spacing:-1.5px;
+    background:linear-gradient(135deg,#4f46e5,#0ea5e9);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
   .sub{color:#64748b;margin-top:12px;font-size:15px;}
+
   .dashboard{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:24px;}
-  .countdown-box,.checkin-box{flex:1;min-width:260px;max-width:320px;padding:20px;background:#fff;border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 10px 30px rgba(79,70,229,.08);position:relative;overflow:hidden;}
+  .countdown-box,.checkin-box{
+    flex:1;min-width:250px;max-width:320px;padding:20px;background:#fff;
+    border:1px solid #e2e8f0;border-radius:24px;
+    box-shadow:0 10px 30px rgba(79,70,229,.08);position:relative;overflow:hidden;
+  }
   .countdown-box::before,.checkin-box::before{content:"";position:absolute;top:0;left:0;width:100%;height:4px;}
   .countdown-box::before{background:linear-gradient(90deg,#6366f1,#0ea5e9);}
   .checkin-box::before{background:linear-gradient(90deg,#f59e0b,#e11d48);}
@@ -46,17 +59,27 @@
   .checkin-bar{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;}
   .checkin-fill{height:100%;background:#f59e0b;width:0%;transition:width .3s;}
   .checkin-fill.done{background:#10b981;}
+
   .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px;}
-  .entry-card{background:#fff;border-radius:22px;padding:38px 24px;cursor:pointer;border:1px solid #e6ebf4;box-shadow:0 4px 16px rgba(30,41,59,.05);transition:transform .18s ease,box-shadow .18s ease;}
-  .entry-card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(79,70,229,.15);}
+  .entry-card{
+    background:#fff;border-radius:22px;padding:38px 24px;cursor:pointer;
+    border:1px solid #e6ebf4;box-shadow:0 4px 16px rgba(30,41,59,.05);
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .entry-card:active{transform:scale(.98);}
   .entry-card .icon{font-size:38px;line-height:1;}
   .entry-card h2{margin-top:16px;font-size:20px;font-weight:700;}
   .entry-card p{margin-top:8px;color:#94a3b8;font-size:13px;}
+
   .topbar{max-width:960px;margin:0 auto 20px;display:flex;align-items:center;gap:14px;}
   .topbar h2{font-size:20px;font-weight:700;flex:1;}
   .topbar h2.mode2{color:#e11d48;}
+
   .panel{max-width:960px;margin:0 auto;background:#fff;border-radius:20px;padding:22px;border:1px solid #e9eef7;box-shadow:0 6px 24px rgba(30,41,59,.06);}
-  .input{font-family:inherit;font-size:14px;padding:11px 14px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;outline:none;width:100%;}
+  .input{
+    font-family:inherit;font-size:14px;padding:11px 14px;border-radius:12px;
+    border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;outline:none;width:100%;
+  }
   .input:focus{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px rgba(99,102,241,.12);}
   .add-row{display:flex;gap:10px;flex-wrap:wrap;}
   .add-row .input{flex:1;min-width:150px;}
@@ -64,32 +87,60 @@
   .search-row .input{flex:1;}
   .count-badge{font-size:13px;color:#64748b;white-space:nowrap;}
   .hint{font-size:12.5px;color:#e11d48;background:#fff1f2;border:1px solid #fecdd3;padding:9px 14px;border-radius:10px;margin-top:12px;line-height:1.6;}
+
   .list-head{display:grid;grid-template-columns:1.1fr 1.4fr 80px;gap:12px;padding:16px 16px 9px;font-size:12px;color:#94a3b8;font-weight:700;border-bottom:1px solid #eef2f8;margin-top:10px;}
   .list-head span:last-child{text-align:center;}
   .word-list{max-height:56vh;overflow-y:auto;}
-  .word-row{display:grid;grid-template-columns:1.1fr 1.4fr 80px;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid #f1f5f9;font-size:15px;border-radius:12px;user-select:none;}
+  .word-row{
+    display:grid;grid-template-columns:1.1fr 1.4fr 80px;gap:12px;align-items:center;
+    padding:13px 16px;border-bottom:1px solid #f1f5f9;font-size:15px;border-radius:12px;user-select:none;
+  }
   .word-row.editing{background:#eef2ff;}
   .w-en{font-weight:600;color:#0f172a;word-break:break-word;}
   .w-cn{color:#64748b;word-break:break-word;}
-  .w-count{text-align:center;font-weight:800;font-size:13px;color:#94a3b8;background:#f1f5f9;border-radius:999px;padding:5px 0;justify-self:center;min-width:38px;}
+  .w-count{
+    text-align:center;font-weight:800;font-size:13px;color:#94a3b8;
+    background:#f1f5f9;border-radius:999px;padding:5px 0;justify-self:center;min-width:38px;
+  }
   .w-count.hot{background:#ffe4e6;color:#e11d48;}
+  .word-row .input.edit{padding:6px 10px;font-size:14px;}
   .empty{padding:56px 20px;text-align:center;color:#94a3b8;font-size:14px;}
+
   .center-wrap{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;}
   .center-wrap h2{font-size:clamp(24px,4vw,30px);font-weight:800;}
   .quiz-home-btns{display:flex;gap:16px;margin-top:28px;}
+
   #page-quiz-run{position:relative;padding:0;}
   #page-quiz-run.active{display:flex;flex-direction:column;}
-  .close-btn{position:fixed;top:22px;right:24px;width:46px;height:46px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;color:#64748b;font-size:17px;cursor:pointer;box-shadow:0 4px 14px rgba(30,41,59,.08);z-index:10;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+
+  .close-btn{
+    position:fixed;top:22px;right:24px;width:46px;height:46px;border-radius:50%;
+    border:1px solid #e2e8f0;background:#fff;color:#64748b;font-size:17px;cursor:pointer;
+    box-shadow:0 4px 14px rgba(30,41,59,.08);z-index:10;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;
+  }
+
   .stage{flex:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:90px 20px;}
-  .quiz-word{font-size:clamp(42px,9vw,86px);font-weight:800;letter-spacing:-2px;color:#0f172a;user-select:none;cursor:pointer;text-align:center;line-height:1.1;}
-  .quiz-word.pop{animation:pop .34s cubic-bezier(.3,1.4,.5,1);}
+  .quiz-word{
+    font-size:clamp(42px,9vw,86px);font-weight:800;letter-spacing:-2px;
+    color:#0f172a;user-select:none;cursor:pointer;text-align:center;line-height:1.1;
+  }
+  .quiz-word.pop{animation:pop .32s cubic-bezier(.3,1.4,.5,1);}
   @keyframes pop{0%{opacity:0;transform:scale(.85)}60%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
   .quiz-reveal{display:flex;flex-direction:column;align-items:center;gap:28px;}
   .quiz-cn{font-size:clamp(20px,3vw,30px);color:#475569;font-weight:600;text-align:center;}
   .quiz-actions{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;}
-  .quiz-progress{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);font-size:14px;color:#64748b;font-weight:600;background:rgba(255,255,255,.85);padding:8px 20px;border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,.06);}
+  .quiz-progress{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
+    font-size:14px;color:#64748b;font-weight:600;background:rgba(255,255,255,.88);
+    padding:8px 20px;border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,.06);
+  }
+
   #quizDone{justify-content:flex-start;padding-top:60px;overflow-y:auto;width:100%;}
-  .forgot-panel{width:100%;max-width:600px;margin-top:24px;background:#fff;border-radius:20px;padding:20px;border:1px solid #e9eef7;box-shadow:0 6px 24px rgba(30,41,59,.06);}
+  .forgot-panel{
+    width:100%;max-width:600px;margin-top:24px;background:#fff;border-radius:20px;padding:20px;
+    border:1px solid #e9eef7;box-shadow:0 6px 24px rgba(30,41,59,.06);
+  }
   .forgot-panel h3{font-size:16px;color:#475569;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #eef2f8;text-align:center;}
   .forgot-list{max-height:45vh;overflow-y:auto;}
   .forgot-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px dashed #f1f5f9;font-size:15px;}
@@ -98,6 +149,7 @@
   .f-cn{color:#64748b;}
   .no-forgot{text-align:center;color:#10b981;font-weight:600;padding:30px 0;font-size:15px;}
   .done-emoji{font-size:56px;line-height:1;margin-bottom:10px;}
+
   @media(max-width:640px){
     .card-grid{grid-template-columns:1fr;gap:16px;}
     .list-head,.word-row{grid-template-columns:1fr 1fr 62px;gap:8px;padding-left:10px;padding-right:10px;}
@@ -109,9 +161,10 @@
 </head>
 <body>
 
+<!-- 大厅 -->
 <section id="page-lobby" class="page active">
   <div class="lobby-wrap">
-    <h1 class="logo">英语学习 <span style="font-size:14px;color:#94a3b8;font-weight:400;">v3.5</span></h1>
+    <h1 class="logo">英语学习 <span style="font-size:14px;color:#94a3b8;font-weight:400;">v3.6</span></h1>
     <p class="sub">选择你想进入的板块</p>
     <div class="dashboard">
       <div class="countdown-box">
@@ -133,6 +186,7 @@
   </div>
 </section>
 
+<!-- 总词汇表 -->
 <section id="page-vocab" class="page">
   <div class="topbar">
     <button class="btn ghost" onclick="showPage('lobby')">← 返回大厅</button>
@@ -155,6 +209,7 @@
   </div>
 </section>
 
+<!-- 随机提问首页 -->
 <section id="page-quiz-home" class="page">
   <div class="center-wrap">
     <h2>随机提问模式</h2>
@@ -167,8 +222,9 @@
   </div>
 </section>
 
+<!-- 随机提问进行中 & 总结 -->
 <section id="page-quiz-run" class="page">
-  <button class="close-btn" onclick="finishRound()">✕</button>
+  <button class="close-btn" onclick="finishRound()" title="结束并查看总结">✕</button>
   <div class="stage" id="quizStage">
     <div class="quiz-word" id="quizWord"></div>
     <div class="quiz-reveal" id="quizReveal" hidden>
@@ -224,8 +280,9 @@ function getDayDiff(a,b){
   const t1 = new Date(a).getTime();
   const t2 = new Date(b).getTime();
   if(isNaN(t1)||isNaN(t2)) return 9999;
-  return Math.floor(Math.abs(t2-t1)/(86400000));
+  return Math.floor(Math.abs(t2-t1)/86400000);
 }
+
 function checkDailyStatus(){
   try{
     if(!data.checkin){
@@ -245,6 +302,7 @@ function checkDailyStatus(){
     updateCheckinUI();
   }catch(e){}
 }
+
 function updateCheckinUI(){
   const elDays = document.getElementById('uiCheckinDays');
   const elText = document.getElementById('uiCheckinText');
@@ -263,6 +321,7 @@ function updateCheckinUI(){
     elFill.classList.remove('done');
   }
 }
+
 function addMasteredCount(){
   try{
     if(!data.checkin) checkDailyStatus();
@@ -373,6 +432,7 @@ function renderList(){
   listEl.innerHTML='';
   listEl.appendChild(frag);
 }
+
 function makeRow(w){
   const row = document.createElement('div');
   row.className='word-row'; row.dataset.id=w.id;
@@ -383,6 +443,7 @@ function makeRow(w){
   row.addEventListener('dblclick',()=>startEdit(w.id));
   return row;
 }
+
 function startEdit(id){
   const w = data.words.find(x=>x.id===id);
   const row = document.querySelector(`.word-row[data-id="${id}"]`);
@@ -410,18 +471,21 @@ function shuffle(arr){
   for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
   return arr;
 }
+
 function startRound(mode=1){
   let source = data.words;
   if(mode===2){
     source = data.words.filter(w=>w.forgot>5);
     if(!source.length){ alert('模式2中还没有遗忘次数大于 5 的词汇。'); return; }
   }else if(!data.words.length){ alert('总词汇表里还没有词汇。'); return; }
+
   round = { pool:shuffle(source.slice()), index:0, mode, forgotten:[], mastered:0, isFinished:false };
   document.getElementById('quizStage').hidden=false;
   document.getElementById('quizDone').hidden=true;
   showPage('quiz-run');
   renderRoundWord();
 }
+
 function renderRoundWord(){
   if(!round||!round.pool[round.index]) return;
   const w=round.pool[round.index];
@@ -435,18 +499,21 @@ function renderRoundWord(){
   forgotBtn.disabled=false; forgotBtn.textContent='遗忘';
   document.getElementById('quizProgress').textContent=`已掌握: ${round.mastered} 个`;
 }
+
 function reveal(){
   if(!round||!round.pool||!round.pool[round.index]) return;
   const w=round.pool[round.index];
   document.getElementById('quizCn').textContent=w.cn;
   document.getElementById('quizReveal').hidden=false;
 }
+
 function advance(){
   if(!round) return;
   round.index++;
   if(round.index < round.pool.length) renderRoundWord();
   else finishRound();
 }
+
 function nextWord(){
   if(!round||round.isFinished) return;
   const w=round.pool[round.index];
@@ -455,6 +522,7 @@ function nextWord(){
   addMasteredCount();
   advance();
 }
+
 function markForgot(){
   if(!round||round.isFinished) return;
   const w=round.pool[round.index];
@@ -470,6 +538,7 @@ function markForgot(){
   round.pool.splice(insertIdx,0,w);
   advance();
 }
+
 function finishRound(){
   if(!round){ exitToLobby(); return; }
   if(round.isFinished) return;
@@ -499,7 +568,13 @@ function finishRound(){
   document.getElementById('quizProgress').textContent='';
   document.getElementById('quizWord').textContent='';
 }
-function exitToLobby(){ round=null; document.getElementById('quizProgress').textContent=''; showPage('lobby'); }
+
+function exitToLobby(){
+  round=null;
+  document.getElementById('quizProgress').textContent='';
+  showPage('lobby');
+}
+
 document.getElementById('quizWord').addEventListener('dblclick',reveal);
 
 setInterval(updateCountdown,1000);
@@ -516,7 +591,9 @@ try{
 </script>
 
 <script>
-if('serviceWorker' in navigator){
+// WebView 打包环境不注册 Service Worker，防止 APK 白屏/闪退
+const isWebView = /wv|WebView/i.test(navigator.userAgent);
+if('serviceWorker' in navigator && !isWebView){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
   });
